@@ -39,6 +39,11 @@ typedef struct {
 	double x,y,z;
 } msg_change_position;
 
+typedef struct {
+	int ID;
+	double altitude;
+} msg_change_altitude;
+
 // Shared memory structure
 struct SharedMemory {
     msg_plane_info plane_data[100];

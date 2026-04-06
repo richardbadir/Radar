@@ -148,6 +148,8 @@ int Aircraft::updatePosition() {
         	            std::memcpy(&payload, receivedMsg->data.data(), sizeof(payload));
         	            changeHeading(payload.VelocityX, payload.VelocityY, payload.VelocityZ);
         	            std::cout << "Aircraft " << id << " heading changed.\n";
+                    int ack = 0;
+                    MsgReply(rcvid, 0, &ack, sizeof(ack));
         	            break;
         	        }
 
@@ -158,11 +160,27 @@ int Aircraft::updatePosition() {
         	            posY = payload.y;
         	            posZ = payload.z;
         	            std::cout << "Aircraft " << id << " position changed.\n";
+                        int ack = 0;
+                        MsgReply(rcvid, 0, &ack, sizeof(ack));
         	            break;
         	        }
 
+                    case MessageType::REQUEST_CHANGE_ALTITUDE: {
+                        msg_change_altitude payload{};
+                        std::memcpy(&payload, receivedMsg->data.data(), sizeof(payload));
+                        posZ = payload.altitude;
+                        std::cout << "Aircraft " << id << " altitude changed.\n";
+                        int ack = 0;
+                        MsgReply(rcvid, 0, &ack, sizeof(ack));
+                        break;
+                    }
+
         	        default:
+                    {
+                        int ack = -1;
+                        MsgReply(rcvid, 0, &ack, sizeof(ack));
         	            break;
+                    }
         	    }
         	} else {  //periodic
             	// Message is of type Message
